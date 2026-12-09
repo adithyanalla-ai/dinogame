@@ -1,0 +1,160 @@
+/* Dino Runner — page chrome. The game itself is drawn on the canvas. */
+
+:root {
+  --bg: #FFFFFF;      /* these three are updated by game.js during the day/night fade */
+  --fg: #535353;
+  --hi: #6b6b6b;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;                 /* the game never scrolls */
+  overscroll-behavior: none;        /* no pull-to-refresh / rubber-banding */
+  touch-action: none;
+}
+
+body {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: var(--bg);
+  touch-action: none;
+}
+
+.stage {
+  width: 100%;
+  max-width: 1800px;
+  display: flex;
+  justify-content: center;
+}
+
+#game {
+  display: block;
+  image-rendering: pixelated;        /* keep the pixel art razor sharp */
+  image-rendering: crisp-edges;
+  image-rendering: -moz-crisp-edges;
+  max-width: 100%;
+  background: var(--bg);
+  outline: none;
+  touch-action: none;
+}
+#game:focus-visible { outline: 2px solid var(--fg); outline-offset: 6px; }
+
+/* ---- toolbar ------------------------------------------------------------ */
+.toolbar { display: flex; gap: 8px; }
+
+.tool, .pad {
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 2px solid var(--fg);
+  border-radius: 0;                  /* square corners to match the pixel look */
+  cursor: pointer;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tool { width: 40px; height: 40px; padding: 0; opacity: 0.85; }
+.tool:hover:not(:disabled), .tool:focus-visible { opacity: 1; }
+.tool:disabled { opacity: 0.35; cursor: default; }
+.tool:focus-visible, .pad:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.tool.is-active, .tool[aria-pressed="true"]:not(#btn-mute) { background: var(--fg); color: var(--bg); }
+
+.icon { width: 20px; height: 20px; fill: currentColor; display: block; }
+
+/* pause button shows a play icon while paused */
+#btn-pause .icon-play { display: none; }
+#btn-pause[aria-pressed="true"] .icon-pause { display: none; }
+#btn-pause[aria-pressed="true"] .icon-play { display: block; }
+
+/* sound button: waves when on, cross when muted */
+#btn-mute .cross { display: none; }
+#btn-mute.is-off .waves { display: none; }
+#btn-mute.is-off .cross { display: block; }
+
+/* ---- on-screen touch controls (optional) -------------------------------- */
+.touch-controls { display: none; gap: 16px; width: 100%; max-width: 520px; justify-content: center; }
+.show-controls .touch-controls { display: flex; }
+
+.pad {
+  flex: 1 1 0;
+  height: 76px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.pad .icon { width: 24px; height: 24px; }
+.pad.is-down { background: var(--fg); color: var(--bg); }
+
+/* ---- hints ---------------------------------------------------------------- */
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--hi);
+  max-width: 640px;
+}
+.hint b { color: var(--fg); }
+.hint-touch { display: none; }
+@media (pointer: coarse) {
+  .hint-kb { display: none; }
+  .hint-touch { display: block; }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* short landscape phones: shrink chrome so the game gets the room */
+@media (max-height: 420px) {
+  .app { gap: 8px; }
+  .hint { display: none; }
+  .tool { width: 34px; height: 34px; }
+  .pad { height: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ---------------------------------------------------------------- master volume (discreet, pixel style) */
+.vol {
+  -webkit-appearance: none; appearance: none;
+  width: 84px; height: 24px; margin: 0 2px; padding: 0;
+  background: transparent; cursor: pointer; touch-action: pan-x; align-self: center;
+}
+.vol::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--fg) var(--fill, 100%), var(--hi) var(--fill, 100%)); border: 0; }
+.vol::-moz-range-track { height: 6px; background: var(--hi); border: 0; }
+.vol::-moz-range-progress { height: 6px; background: var(--fg); }
+.vol::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 16px; margin-top: -5px; background: var(--fg); border: 0; border-radius: 0; }
+.vol::-moz-range-thumb { width: 8px; height: 16px; background: var(--fg); border: 0; border-radius: 0; }
+.vol:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .vol { width: 100px; height: 40px; }
+  .vol::-webkit-slider-thumb { height: 24px; width: 12px; margin-top: -9px; }
+  .vol::-moz-range-thumb { height: 24px; width: 12px; }
+}

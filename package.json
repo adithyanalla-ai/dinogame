@@ -1,0 +1,20 @@
+{
+  "name": "dino-telugu-meme-runner",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Chrome-style dinosaur runner with Telugu meme audio reactions (Canvas + Web Audio, static frontend, Vite).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "sprites": "node tools/export-sprites.js",
+    "test": "python3 tests/static-checks.py && python3 tests/run-tests.py && python3 tests/audio-tests.py"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
